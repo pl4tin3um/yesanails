@@ -1,5 +1,13 @@
 # yesa Nails
 
+## Estructura del proyecto
+
+- `public/`: páginas, estilos, imágenes y scripts estáticos; es el directorio de salida de Vercel.
+- `src/`: código fuente que se compila para el navegador.
+- `api/`: funciones de Vercel.
+- `data/`: datos de respaldo usados por la API.
+- `package.json`, `package-lock.json` y `vercel.json`: dependencias y configuración del despliegue.
+
 ## Panel de administración
 
 El panel privado está disponible en `/admin/`. Usa una cuenta propia del sitio, independiente de GitHub y Decap Turbo. No necesita base de datos:
@@ -28,4 +36,4 @@ Las credenciales solo existen en las variables privadas de Vercel. No las guarde
 
 ## Desarrollo local
 
-Instala dependencias con `npm install`. `npm run build` compila el panel para navegador. Para probar el panel y el catálogo, enlaza el proyecto con Vercel, configura las variables privadas (incluida `BLOB_READ_WRITE_TOKEN`) y ejecuta `npx vercel dev`. Un servidor estático simple no ejecuta la API ni permite guardar productos.
+Instala dependencias con `npm install`. `npm run build` compila el panel desde `src/` hacia `public/`. Para probar el panel y el catálogo, enlaza el proyecto con Vercel, configura las variables privadas (incluida `BLOB_READ_WRITE_TOKEN`) y ejecuta `npx vercel dev`. Un servidor estático simple no ejecuta la API ni permite guardar productos.

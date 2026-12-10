@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild assets/script/admin.js --bundle --platform=browser --format=iife --target=es2020 --minify --outfile=assets/script/admin.bundle.js"
+    "build": "esbuild src/admin.js --bundle --platform=browser --format=iife --target=es2020 --minify --outfile=public/assets/script/admin.bundle.js"
   },
   "engines": {
     "node": ">=20"
