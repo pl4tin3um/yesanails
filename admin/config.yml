@@ -1,0 +1,51 @@
+backend:
+  name: turbo-github
+  turbo_site_id: f874d50e-d6a1-4a05-ad2b-39b2d2abb957
+  branch: main
+
+locale: es
+site_url: https://yesanails.vercel.app
+display_url: https://yesanails.vercel.app
+
+media_folder: assets/imgs/products
+public_folder: /assets/imgs/products
+
+media_processing:
+  enabled: true
+  format:
+    enabled: true
+    default: webp
+  quality: 82
+  strip_metadata: true
+  width: 1600
+
+collections:
+  - name: products
+    label: Productos
+    files:
+      - name: catalog
+        label: Catálogo de productos
+        file: data/products.json
+        fields:
+          - label: Productos
+            name: products
+            widget: list
+            collapsed: true
+            summary: "{{fields.name}}"
+            fields:
+              - label: Nombre
+                name: name
+                widget: string
+                hint: Nombre que verán tus clientes.
+              - label: Descripción
+                name: description
+                widget: text
+              - label: Precio (UYU)
+                name: price
+                widget: number
+                value_type: int
+                min: 0
+              - label: Foto
+                name: image
+                widget: image
+                required: false
