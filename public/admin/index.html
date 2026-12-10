@@ -13,10 +13,20 @@
 </head>
 <body>
     <header class="admin-header">
-        <a class="wordmark" href="../admin/" aria-label="yesa Nails, panel de administración">
+        <a class="wordmark" href="/index.html#inicio" aria-label="yesa Nails, inicio">
             <img src="../assets/imgs/logo-yesa-nails-principal.png" alt="">
         </a>
-        <span><i class="bi bi-grid-1x2" aria-hidden="true"></i> Administración</span>
+        <div class="admin-header-actions">
+            <span><i class="bi bi-grid-1x2" aria-hidden="true"></i> Administración</span>
+            <a class="admin-action" id="admin-home-button" href="/index.html#inicio">
+                <i class="bi bi-house" aria-hidden="true"></i>
+                Inicio
+            </a>
+            <button class="admin-action" id="logout-button" type="button" hidden>
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                Cerrar sesión
+            </button>
+        </div>
     </header>
 
     <main class="admin-page">
@@ -52,10 +62,6 @@
         <section id="admin-dashboard" hidden>
             <div class="admin-dashboard-heading">
                 <p class="admin-status" id="admin-status" role="status" aria-live="polite"></p>
-                <button class="admin-action" id="logout-button" type="button">
-                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-                    Cerrar sesión
-                </button>
             </div>
 
             <div class="admin-section-tabs" role="group" aria-label="Secciones del panel">

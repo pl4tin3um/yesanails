@@ -460,12 +460,22 @@
             padding: 10px max(24px, calc((100% - 1120px) / 2));
         }
 
-        .admin-header > span {
+        .admin-header-actions {
+            align-items: center;
+            display: flex;
+            gap: 12px;
+        }
+
+        .admin-header-actions > span {
             align-items: center;
             color: var(--muted);
             display: inline-flex;
-            gap: 8px;
             font-size: 0.9rem;
+            gap: 8px;
+        }
+
+        .admin-header-actions [hidden] {
+            display: none;
         }
 
         .admin-header .bi {
@@ -1031,6 +1041,10 @@
             .admin-header {
                 min-height: 64px;
                 padding: 8px 20px;
+            }
+
+            .admin-header-actions > span {
+                display: none;
             }
 
             .admin-dashboard-heading {

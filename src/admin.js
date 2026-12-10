@@ -5,6 +5,7 @@ const loginForm = document.querySelector("#admin-login-form");
 const loginStatus = document.querySelector("#login-status");
 const dashboard = document.querySelector("#admin-dashboard");
 const adminStatus = document.querySelector("#admin-status");
+const homeButton = document.querySelector("#admin-home-button");
 const catalogInitNotice = document.querySelector("#catalog-init-notice");
 const catalogEditor = document.querySelector("#catalog-editor");
 const initializeButton = document.querySelector("#initialize-button");
@@ -67,11 +68,15 @@ async function request(action, options = {}) {
 function showLogin() {
     loginPanel.hidden = false;
     dashboard.hidden = true;
+    homeButton.hidden = false;
+    logoutButton.hidden = true;
 }
 
 function showDashboard() {
     loginPanel.hidden = true;
     dashboard.hidden = false;
+    homeButton.hidden = true;
+    logoutButton.hidden = false;
 }
 
 function setEditorMode(mode) {
