@@ -374,6 +374,24 @@
             padding: 72px 28px 96px;
         }
 
+        .admin-login {
+            margin: 0 auto;
+            max-width: 560px;
+        }
+
+        .admin-dashboard-heading {
+            align-items: center;
+            display: flex;
+            gap: 16px;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .admin-notice > div {
+            display: grid;
+            gap: 12px;
+        }
+
         .admin-heading {
             margin: 0 auto 32px;
             max-width: 680px;
@@ -840,6 +858,11 @@
 
             .admin-page {
                 padding: 56px 20px 76px;
+            }
+
+            .admin-dashboard-heading {
+                align-items: stretch;
+                flex-direction: column;
             }
 
             .admin-product {

@@ -3,11 +3,154 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#fffaf9">
-    <title>Acceso al panel | Yesá Nails</title>
+    <meta name="description" content="Panel privado para administrar el catálogo de Yesá Nails.">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Administración | Yesá Nails</title>
     <link rel="icon" href="../assets/imgs/logo-yesa-nails-negro.png" type="image/png">
-    <script src="https://cdn.jsdelivr.net/npm/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+    <link rel="stylesheet" href="../assets/css/index.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
-<body></body>
+<body>
+    <header class="site-header">
+        <div class="header-content">
+            <a class="wordmark" href="../index.html#inicio" aria-label="Yesá Nails, inicio">
+                <img src="../assets/imgs/logo-yesa-nails-principal.png" alt="">
+            </a>
+            <nav class="nav-links" aria-label="Navegación principal">
+                <a href="../index.html#inicio">Inicio</a>
+                <a href="../tienda.html">Tienda</a>
+                <a href="../admin.html" aria-current="page">Administración</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="admin-page">
+        <div class="admin-heading">
+            <span class="eyebrow">Acceso protegido</span>
+            <h1>Panel de administración</h1>
+            <p>Gestioná los productos de Yesá Nails. Las imágenes se guardan en Vercel Blob.</p>
+        </div>
+
+        <section class="admin-form admin-login" id="admin-login-panel" aria-labelledby="admin-login-title" hidden>
+            <h2 class="admin-form-title" id="admin-login-title">Iniciar sesión</h2>
+            <form id="admin-login-form">
+                <div class="admin-fields">
+                    <div class="admin-field admin-field--full">
+                        <label for="admin-username">Usuario</label>
+                        <input id="admin-username" name="username" type="text" autocomplete="username" required>
+                    </div>
+                    <div class="admin-field admin-field--full">
+                        <label for="admin-password">Contraseña</label>
+                        <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+                    </div>
+                </div>
+                <p class="admin-status" id="login-status" role="status" aria-live="polite"></p>
+                <div class="admin-form-actions">
+                    <button class="button admin-submit" type="submit">
+                        <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+                        Ingresar
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section id="admin-dashboard" hidden>
+            <div class="admin-dashboard-heading">
+                <p class="admin-status" id="admin-status" role="status" aria-live="polite"></p>
+                <button class="admin-action" id="logout-button" type="button">
+                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                    Cerrar sesión
+                </button>
+            </div>
+
+            <aside class="admin-notice" id="catalog-init-notice" hidden>
+                <i class="bi bi-cloud-arrow-up-fill" aria-hidden="true"></i>
+                <div>
+                    <p>El catálogo aún no está inicializado en Vercel Blob. Migra los seis productos y sus imágenes para empezar a administrarlos desde este panel.</p>
+                    <button class="admin-action admin-init-button" id="initialize-button" type="button">
+                        Migrar catálogo e imágenes
+                    </button>
+                </div>
+            </aside>
+
+            <div id="catalog-editor" hidden>
+                <div class="admin-mode-switch" role="group" aria-label="Acciones de productos">
+                    <button class="admin-mode-button is-active" id="new-product-button" type="button">
+                        <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                        Agregar producto
+                    </button>
+                    <button class="admin-mode-button" id="show-products-button" type="button">
+                        <i class="bi bi-grid" aria-hidden="true"></i>
+                        Ver productos
+                    </button>
+                </div>
+
+                <form class="admin-form" id="product-form">
+                    <h2 class="admin-form-title" id="product-form-title">Nuevo producto</h2>
+                    <div class="admin-fields">
+                        <div class="admin-field">
+                            <label for="product-name">Nombre</label>
+                            <input id="product-name" name="name" maxlength="120" required>
+                        </div>
+                        <div class="admin-field">
+                            <label for="product-price">Precio (opcional)</label>
+                            <input id="product-price" name="price" type="number" min="0" step="1" inputmode="numeric">
+                        </div>
+                        <div class="admin-field admin-field--full">
+                            <label for="product-description">Descripción</label>
+                            <textarea id="product-description" name="description" rows="4" maxlength="1000" required></textarea>
+                        </div>
+                        <div class="admin-field admin-field--full">
+                            <label for="product-image">Imagen (opcional, máximo 4 MB)</label>
+                            <input id="product-image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+                            <small id="current-image-label">Se aceptan JPG, PNG y WebP. La imagen se guardará en Vercel Blob.</small>
+                            <input id="product-image-url" name="imageUrl" type="hidden">
+                        </div>
+                    </div>
+                    <p class="admin-status" id="form-status" role="status" aria-live="polite"></p>
+                    <div class="admin-form-actions">
+                        <button class="button admin-submit" id="save-product-button" type="submit">
+                            <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+                            Guardar producto
+                        </button>
+                        <button class="button admin-cancel" id="cancel-edit-button" type="button" hidden>Cancelar edición</button>
+                    </div>
+                </form>
+
+                <section class="admin-catalog" id="products-section" aria-labelledby="products-heading" hidden>
+                    <h2 id="products-heading">Productos publicados</h2>
+                    <p class="admin-empty" id="admin-empty" hidden>Todavía no hay productos publicados.</p>
+                    <div class="admin-products" id="admin-products"></div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <a class="wordmark" href="../index.html#inicio" aria-label="Yesá Nails, inicio">
+                    <img src="../assets/imgs/logo-yesa-nails-rosado.png" alt="">
+                </a>
+                <p>Yesá Nails</p>
+            </div>
+            <div class="footer-column">
+                <h2>Explorar</h2>
+                <a href="../index.html#inicio">Inicio</a>
+                <a href="../tienda.html">Tienda</a>
+            </div>
+            <div class="footer-column">
+                <h2>Administración</h2>
+                <a class="footer-admin-link" href="../admin.html" aria-current="page"><i class="bi bi-gear-fill" aria-hidden="true"></i> Acceso administrador</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© Yesá Nails</span>
+            <a href="../index.html#inicio">Volver al inicio</a>
+        </div>
+    </footer>
+
+    <script src="../assets/script/admin.js" defer></script>
+</body>
 </html>

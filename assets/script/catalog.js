@@ -13,7 +13,7 @@
     }
 
     async function loadProducts() {
-        const response = await window.fetch("/data/products.json", { cache: "no-store" });
+        const response = await window.fetch("/api/index?action=products", { cache: "no-store" });
         if (!response.ok) {
             throw new Error(`El servidor respondió con el estado ${response.status}.`);
         }
