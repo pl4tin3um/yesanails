@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#fffaf9">
-    <meta name="description" content="Panel privado para administrar el catálogo de yesa Nails.">
+    <meta name="description" content="Panel de administración de yesa Nails.">
     <meta name="robots" content="noindex, nofollow">
     <title>Administración | yesa Nails</title>
     <link rel="icon" href="../assets/imgs/logo-yesa-nails-negro.png" type="image/png">
@@ -16,7 +16,7 @@
         <a class="wordmark" href="../admin/" aria-label="yesa Nails, panel de administración">
             <img src="../assets/imgs/logo-yesa-nails-principal.png" alt="">
         </a>
-        <span><i class="bi bi-shield-check" aria-hidden="true"></i> Panel privado</span>
+        <span><i class="bi bi-grid-1x2" aria-hidden="true"></i> Administración</span>
     </header>
 
     <main class="admin-page">
@@ -73,9 +73,9 @@
                 <aside class="admin-notice" id="catalog-init-notice" hidden>
                     <i class="bi bi-cloud-arrow-up-fill" aria-hidden="true"></i>
                     <div>
-                        <p>El catálogo aún no está inicializado en Vercel Blob. Migra los productos y sus imágenes para empezar a administrarlos desde este panel.</p>
+                        <p>Prepara el catálogo inicial para comenzar a administrar tus productos.</p>
                         <button class="admin-action admin-init-button" id="initialize-button" type="button">
-                            Migrar catálogo e imágenes
+                            Preparar catálogo
                         </button>
                     </div>
                 </aside>
@@ -110,7 +110,7 @@
                             <div class="admin-field admin-field--full">
                                 <label for="product-image">Imagen (opcional)</label>
                                 <input id="product-image" name="image" type="file" accept="image/*">
-                                <small id="current-image-label">La imagen se convertirá a WebP y se guardará en Vercel Blob.</small>
+                                <small id="current-image-label">La imagen se optimizará automáticamente para ocupar menos espacio.</small>
                                 <input id="product-image-url" name="imageUrl" type="hidden">
                             </div>
                         </div>
@@ -135,7 +135,7 @@
             <section class="admin-gallery-panel" id="gallery-panel" aria-labelledby="gallery-heading" hidden>
                 <div class="admin-form gallery-upload-form">
                     <h2 class="admin-form-title" id="gallery-heading">Fotos y videos</h2>
-                    <p class="admin-help">Sube hasta 5 archivos por vez. Las imágenes se convierten a WebP; los videos deben ser MP4 o WebM y pesar hasta 100 MB.</p>
+                    <p class="admin-help">Sube hasta 5 archivos por vez. Las imágenes se optimizan automáticamente; los videos pueden ser MP4 o WebM y pesar hasta 100 MB.</p>
                     <div class="admin-field">
                         <label for="gallery-files">Seleccionar medios</label>
                         <input id="gallery-files" name="galleryFiles" type="file" accept="image/*,video/mp4,video/webm" multiple>

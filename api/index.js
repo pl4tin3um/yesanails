@@ -42,7 +42,7 @@ function sendJson(res, status, value, headers = {}) {
 function requireEnvironment(names) {
     const missing = names.filter((name) => !process.env[name]);
     if (missing.length) {
-        throw new HttpError(503, "El panel aún no está configurado. Revisa las variables de entorno de Vercel.");
+        throw new HttpError(503, "No se pudo iniciar el panel. Contacta al administrador del sitio.");
     }
 }
 
@@ -56,13 +56,13 @@ function adminConfigurationReady() {
 
 function requireBlobStore() {
     if (!process.env.BLOB_STORE_ID && !process.env.BLOB_READ_WRITE_TOKEN) {
-        throw new HttpError(503, "Conecta un almacenamiento Vercel Blob al proyecto antes de usar el catálogo.");
+        throw new HttpError(503, "El almacenamiento no está disponible. Inténtalo más tarde o contacta al administrador del sitio.");
     }
 }
 
 function requireUploadToken() {
     if (!process.env.BLOB_READ_WRITE_TOKEN) {
-        throw new HttpError(503, "Activa BLOB_READ_WRITE_TOKEN en la conexión de Vercel Blob para permitir cargas grandes.");
+        throw new HttpError(503, "No se pudo completar la carga. Inténtalo más tarde o contacta al administrador del sitio.");
     }
 }
 
@@ -206,7 +206,7 @@ function normalizeGallery(value) {
             throw new HttpError(400, "Cada elemento de la galería debe tener un identificador único.");
         }
         if (!isPublicBlobUrl(urlValue) || title.length > 120) {
-            throw new HttpError(400, "La galería solo admite medios públicos de Vercel Blob.");
+            throw new HttpError(400, "El archivo de la galería no es válido.");
         }
 
         const url = new URL(urlValue);
@@ -248,7 +248,7 @@ function normalizeProducts(value, allowSeedImages = false) {
             throw new HttpError(400, "Revisa el nombre y la descripción de cada producto.");
         }
         if (image && !isPublicBlobUrl(image) && !isSeedPath) {
-            throw new HttpError(400, "Las imágenes deben cargarse en Vercel Blob.");
+            throw new HttpError(400, "La imagen seleccionada no es válida.");
         }
 
         ids.add(id);
@@ -348,7 +348,7 @@ async function handleLogin(req, res) {
     requireSameOrigin(req);
     requireEnvironment(["ADMIN_USERNAME", "ADMIN_PASSWORD", "ADMIN_SESSION_SECRET"]);
     if (!adminConfigurationReady()) {
-        throw new HttpError(503, "Configura una contraseña de al menos 8 caracteres y un secreto de sesión de 32 caracteres o más.");
+        throw new HttpError(503, "No se pudo iniciar el panel. Contacta al administrador del sitio.");
     }
     const body = await readJsonBody(req, 16 * 1024);
     const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
@@ -406,7 +406,7 @@ async function handleInitialize(req, res) {
     requireBlobStore();
 
     if (await readStoredCatalog()) {
-        throw new HttpError(409, "El catálogo ya está inicializado en Vercel Blob.");
+        throw new HttpError(409, "El catálogo ya está preparado.");
     }
 
     const protocol = req.headers["x-forwarded-proto"] || "https";
@@ -493,7 +493,7 @@ export default async function handler(req, res) {
                 requireSameOrigin(req);
                 const current = await readStoredCatalog();
                 if (!current) {
-                    throw new HttpError(409, "Migra primero el catálogo inicial a Vercel Blob.");
+                    throw new HttpError(409, "Prepara primero el catálogo inicial antes de editarlo.");
                 }
                 const body = await readJsonBody(req);
                 const products = await saveCatalog(body.products);
@@ -584,6 +584,6 @@ export default async function handler(req, res) {
         }
 
         console.error("Error en la API de yesa Nails:", error);
-        sendJson(res, 500, { error: "No se pudo completar la solicitud. Revisa la configuración y los logs de Vercel." });
+        sendJson(res, 500, { error: "No se pudo completar la solicitud. Inténtalo más tarde o contacta al administrador del sitio." });
     }
 }

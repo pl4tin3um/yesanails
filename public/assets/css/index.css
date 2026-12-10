@@ -445,6 +445,11 @@
             padding: 72px 28px 96px;
         }
 
+        .admin-entry-action {
+            display: flex;
+            justify-content: center;
+        }
+
         .admin-header {
             align-items: center;
             background: rgb(255 250 249 / 94%);

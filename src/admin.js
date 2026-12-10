@@ -99,7 +99,7 @@ function resetProductForm() {
     productFormTitle.textContent = "Nuevo producto";
     saveProductButton.innerHTML = '<i class="bi bi-cloud-arrow-up" aria-hidden="true"></i> Guardar producto';
     cancelEditButton.hidden = true;
-    currentImageLabel.textContent = "La imagen se convertirá a WebP y se guardará en Vercel Blob.";
+    currentImageLabel.textContent = "La imagen se optimizará automáticamente para ocupar menos espacio.";
     setStatus(formStatus, "");
 }
 
@@ -268,7 +268,7 @@ async function convertImageToWebp(file) {
         try {
             await image.decode();
         } catch {
-            throw new Error("No se pudo abrir la imagen. Usa un archivo JPG, PNG o WebP compatible con el navegador.");
+            throw new Error("No se pudo abrir la imagen. Prueba con otra imagen.");
         }
 
         const scale = Math.min(1, 2400 / Math.max(image.naturalWidth, image.naturalHeight));
@@ -276,15 +276,15 @@ async function convertImageToWebp(file) {
         canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
         canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
         const context = canvas.getContext("2d");
-        if (!context) throw new Error("No se pudo procesar la imagen en este navegador.");
+        if (!context) throw new Error("No se pudo optimizar la imagen. Inténtalo de nuevo con otra imagen.");
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
 
         const webpBlob = await new Promise((resolve) => {
             canvas.toBlob(resolve, "image/webp", 0.82);
         });
-        if (!webpBlob) throw new Error("No se pudo convertir la imagen a WebP.");
+        if (!webpBlob) throw new Error("No se pudo optimizar la imagen. Inténtalo de nuevo con otra imagen.");
         if (webpBlob.size > 10 * 1024 * 1024) {
-            throw new Error("La imagen convertida supera el límite de 10 MB.");
+            throw new Error("La imagen optimizada supera el límite de 10 MB. Selecciona una imagen más pequeña.");
         }
 
         const filename = file.name.replace(/\.[^.]+$/, "") || "imagen";
@@ -547,11 +547,11 @@ logoutButton.addEventListener("click", async () => {
 
 initializeButton.addEventListener("click", async () => {
     initializeButton.disabled = true;
-    setStatus(adminStatus, "Migrando productos e imágenes a Vercel Blob...");
+    setStatus(adminStatus, "Preparando el catálogo y optimizando las imágenes...");
     try {
         await request("initialize", { method: "POST" });
         await loadAdminCatalog();
-        setStatus(adminStatus, "Catálogo e imágenes migrados correctamente.");
+        setStatus(adminStatus, "El catálogo está listo para editar.");
     } catch (error) {
         setStatus(adminStatus, error.message, true);
     } finally {
@@ -577,7 +577,7 @@ async function startAdmin() {
     try {
         const session = await request("session");
         if (!session.configured) {
-            setStatus(loginStatus, "El panel necesita las variables de administración configuradas en Vercel.", true);
+            setStatus(loginStatus, "No se pudo abrir el panel. Inténtalo más tarde o contacta al administrador del sitio.", true);
             return;
         }
         if (session.authenticated) {
