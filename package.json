@@ -2,6 +2,9 @@
   "name": "yesanails",
   "private": true,
   "type": "module",
+  "scripts": {
+    "build": "esbuild assets/script/admin.js --bundle --platform=browser --format=iife --target=es2020 --minify --outfile=assets/script/admin.bundle.js"
+  },
   "engines": {
     "node": ">=20"
   },
@@ -10,5 +13,8 @@
   },
   "overrides": {
     "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

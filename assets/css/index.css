@@ -259,21 +259,92 @@
         }
 
         .gallery-card {
-            align-items: center;
-            background: transparent;
-            display: flex;
-            justify-content: center;
-            min-height: 250px;
+            aspect-ratio: 4 / 5;
+            background: white;
+            border: 1px solid #eadcda;
+            border-radius: 18px;
+            box-shadow: 0 12px 30px rgb(61 34 39 / 7%);
+            display: grid;
+            gap: 8px;
+            grid-template-rows: minmax(0, 1fr) auto;
             overflow: hidden;
-            padding: 12px;
+            padding: 9px;
         }
 
-        .gallery-card img {
+        .gallery-card img,
+        .gallery-card video {
             display: block;
             height: 100%;
             max-height: 340px;
             object-fit: contain;
             width: 100%;
+            border-radius: 12px;
+        }
+
+        .gallery-card video {
+            background: #f8ecee;
+        }
+
+        .gallery-caption {
+            color: var(--muted);
+            font-size: 0.88rem;
+            margin: 0;
+            overflow: hidden;
+            padding: 0 4px 2px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .gallery-status,
+        .gallery-empty {
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .gallery-status.is-error {
+            color: #a33b4b;
+        }
+
+        .gallery-pagination {
+            align-items: center;
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            margin-top: 28px;
+        }
+
+        .gallery-page-button {
+            align-items: center;
+            background: white;
+            border: 1px solid #eadcda;
+            border-radius: 999px;
+            color: var(--ink);
+            cursor: pointer;
+            display: inline-flex;
+            font: inherit;
+            gap: 8px;
+            justify-content: center;
+            min-height: 46px;
+            min-width: 116px;
+            padding: 10px 16px;
+        }
+
+        .gallery-page-button:hover:not(:disabled),
+        .gallery-page-button:focus-visible {
+            border-color: var(--rose);
+            color: var(--rose);
+        }
+
+        .gallery-page-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .gallery-page-count {
+            color: var(--muted);
+            font-size: 0.9rem;
+            min-width: 100px;
+            text-align: center;
         }
 
         .gallery-card--wide {
@@ -374,6 +445,28 @@
             padding: 72px 28px 96px;
         }
 
+        .admin-header {
+            align-items: center;
+            background: rgb(255 250 249 / 94%);
+            border-bottom: 1px solid #f0e5e3;
+            display: flex;
+            justify-content: space-between;
+            min-height: 76px;
+            padding: 10px max(24px, calc((100% - 1120px) / 2));
+        }
+
+        .admin-header > span {
+            align-items: center;
+            color: var(--muted);
+            display: inline-flex;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .admin-header .bi {
+            color: var(--rose);
+        }
+
         .admin-login {
             margin: 0 auto;
             max-width: 560px;
@@ -432,6 +525,18 @@
             gap: 14px;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             margin-bottom: 18px;
+        }
+
+        .admin-section-tabs {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            margin: 0 0 20px;
+        }
+
+        .admin-section-tabs .admin-mode-button {
+            border-radius: 12px;
+            min-height: 58px;
         }
 
         .admin-mode-button {
@@ -548,6 +653,65 @@
 
         .admin-catalog {
             margin-top: 42px;
+        }
+
+        .admin-help {
+            color: var(--muted);
+            margin: -10px 0 20px;
+        }
+
+        .gallery-upload-form {
+            margin-bottom: 36px;
+        }
+
+        .gallery-upload-form .admin-submit {
+            border: 0;
+        }
+
+        .admin-gallery-heading {
+            margin-bottom: 18px;
+        }
+
+        .admin-gallery-heading h2 {
+            font-size: 1.65rem;
+            margin: 0 0 10px;
+        }
+
+        .admin-gallery-grid {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .admin-gallery-item {
+            background: white;
+            border: 1px solid #eadcda;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .admin-gallery-item img,
+        .admin-gallery-item video {
+            aspect-ratio: 4 / 3;
+            background: #f8ecee;
+            display: block;
+            object-fit: cover;
+            width: 100%;
+        }
+
+        .admin-gallery-item-info {
+            padding: 12px;
+        }
+
+        .admin-gallery-item-info p {
+            color: var(--muted);
+            font-size: 0.85rem;
+            margin: 0 0 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .admin-gallery-item .admin-action {
+            width: 100%;
         }
 
         .admin-catalog > h2 {
@@ -799,11 +963,10 @@
 
             .gallery-card {
                 margin: 0;
-                min-height: 420px;
-                padding: 0;
             }
 
-            .gallery-card img {
+            .gallery-card img,
+            .gallery-card video {
                 max-height: 420px;
             }
 
@@ -858,6 +1021,11 @@
 
             .admin-page {
                 padding: 56px 20px 76px;
+            }
+
+            .admin-header {
+                min-height: 64px;
+                padding: 8px 20px;
             }
 
             .admin-dashboard-heading {
@@ -944,8 +1112,7 @@
             }
 
             .gallery-card {
-                min-height: 190px;
-                padding: 8px;
+                aspect-ratio: 4 / 4.5;
             }
 
             .gallery-card--wide {
@@ -960,6 +1127,37 @@
 
             .admin-mode-switch {
                 grid-template-columns: minmax(0, 1fr);
+            }
+
+            .admin-section-tabs {
+                gap: 8px;
+            }
+
+            .admin-section-tabs .admin-mode-button {
+                gap: 6px;
+                min-height: 52px;
+                padding: 10px 8px;
+            }
+
+            .gallery-pagination {
+                gap: 8px;
+            }
+
+            .gallery-page-button {
+                min-width: 0;
+                padding: 10px 12px;
+            }
+
+            .gallery-page-button span {
+                font-size: 0.85rem;
+            }
+
+            .gallery-page-count {
+                min-width: 82px;
+            }
+
+            .admin-gallery-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
             .admin-form {

@@ -1,14 +1,20 @@
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { createRequire } from "node:module";
-import { del, get, put } from "@vercel/blob";
+import { del, get, put, putImage } from "@vercel/blob";
+import { handleUpload } from "@vercel/blob/client";
 
 const require = createRequire(import.meta.url);
 const seedCatalog = require("../data/products.json");
 const SESSION_COOKIE = "yesa_admin_session";
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
 const CATALOG_PATH = "catalog/products.json";
+const GALLERY_PATH = "catalog/gallery.json";
 const MAX_JSON_BYTES = 1024 * 1024;
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+const MAX_GALLERY_IMAGE_BYTES = 10 * 1024 * 1024;
+const MAX_GALLERY_VIDEO_BYTES = 100 * 1024 * 1024;
+const MAX_GALLERY_ITEMS = 500;
+const UUID_PATTERN = "[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}";
 
 export const config = {
     api: {
@@ -51,6 +57,12 @@ function adminConfigurationReady() {
 function requireBlobStore() {
     if (!process.env.BLOB_STORE_ID && !process.env.BLOB_READ_WRITE_TOKEN) {
         throw new HttpError(503, "Conecta un almacenamiento Vercel Blob al proyecto antes de usar el catálogo.");
+    }
+}
+
+function requireUploadToken() {
+    if (!process.env.BLOB_READ_WRITE_TOKEN) {
+        throw new HttpError(503, "Activa BLOB_READ_WRITE_TOKEN en la conexión de Vercel Blob para permitir cargas grandes.");
     }
 }
 
@@ -165,7 +177,7 @@ async function readJsonBody(req, maxBytes = MAX_JSON_BYTES) {
     }
 }
 
-function isBlobImageUrl(value) {
+function isPublicBlobUrl(value) {
     try {
         const url = new URL(value);
         return url.protocol === "https:"
@@ -173,6 +185,42 @@ function isBlobImageUrl(value) {
     } catch {
         return false;
     }
+}
+
+function normalizeGallery(value) {
+    if (!Array.isArray(value) || value.length > MAX_GALLERY_ITEMS) {
+        throw new HttpError(400, "La galería debe contener hasta 500 fotos y videos.");
+    }
+
+    const ids = new Set();
+    return value.map((item) => {
+        if (!item || typeof item !== "object" || Array.isArray(item)) {
+            throw new HttpError(400, "Hay un elemento de galería con datos no válidos.");
+        }
+
+        const id = typeof item.id === "string" ? item.id.trim() : "";
+        const type = item.type;
+        const urlValue = typeof item.url === "string" ? item.url.trim() : "";
+        const title = typeof item.title === "string" ? item.title.trim() : "";
+        if (!new RegExp(`^${UUID_PATTERN}$`).test(id) || ids.has(id)) {
+            throw new HttpError(400, "Cada elemento de la galería debe tener un identificador único.");
+        }
+        if (!isPublicBlobUrl(urlValue) || title.length > 120) {
+            throw new HttpError(400, "La galería solo admite medios públicos de Vercel Blob.");
+        }
+
+        const url = new URL(urlValue);
+        const imagePath = new RegExp(`^/gallery/${UUID_PATTERN}\\.webp$`);
+        const videoPath = new RegExp(`^/gallery/${UUID_PATTERN}\\.(mp4|webm)$`);
+        const isImage = type === "image" && imagePath.test(url.pathname);
+        const isVideo = type === "video" && videoPath.test(url.pathname);
+        if (url.search || url.hash || (!isImage && !isVideo) || !url.pathname.includes(`/${id}.`)) {
+            throw new HttpError(400, "El formato o la ruta de un medio de la galería no es válido.");
+        }
+
+        ids.add(id);
+        return { id, type, url: urlValue, title };
+    });
 }
 
 function normalizeProducts(value, allowSeedImages = false) {
@@ -199,7 +247,7 @@ function normalizeProducts(value, allowSeedImages = false) {
         if (!name || name.length > 120 || !description || description.length > 1000) {
             throw new HttpError(400, "Revisa el nombre y la descripción de cada producto.");
         }
-        if (image && !isBlobImageUrl(image) && !isSeedPath) {
+        if (image && !isPublicBlobUrl(image) && !isSeedPath) {
             throw new HttpError(400, "Las imágenes deben cargarse en Vercel Blob.");
         }
 
@@ -237,6 +285,32 @@ async function saveCatalog(products) {
     requireBlobStore();
     const normalized = normalizeProducts(products, false);
     await put(CATALOG_PATH, JSON.stringify({ products: normalized }), {
+        access: "public",
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: "application/json; charset=utf-8",
+        cacheControlMaxAge: 60
+    });
+    return normalized;
+}
+
+async function readStoredGallery() {
+    requireBlobStore();
+    const blob = await get(GALLERY_PATH, { access: "public", useCache: false });
+    if (!blob) return null;
+
+    const text = await new Response(blob.stream).text();
+    try {
+        return normalizeGallery(JSON.parse(text)?.items);
+    } catch {
+        throw new HttpError(500, "La galería guardada no tiene un formato válido.");
+    }
+}
+
+async function saveGallery(items) {
+    requireBlobStore();
+    const normalized = normalizeGallery(items);
+    await put(GALLERY_PATH, JSON.stringify({ items: normalized }), {
         access: "public",
         addRandomSuffix: false,
         allowOverwrite: true,
@@ -289,6 +363,43 @@ async function handleLogin(req, res) {
     sendJson(res, 200, { authenticated: true });
 }
 
+async function handleUploadToken(req, res) {
+    requireAdmin(req);
+    requireSameOrigin(req);
+    requireBlobStore();
+    requireUploadToken();
+
+    const body = await readJsonBody(req, 16 * 1024);
+    const result = await handleUpload({
+        request: req,
+        body,
+        token: process.env.BLOB_READ_WRITE_TOKEN,
+        onBeforeGenerateToken: async (pathname, clientPayload) => {
+            const productImage = clientPayload === "product-image"
+                && new RegExp(`^products/${UUID_PATTERN}\\.webp$`).test(pathname);
+            const galleryImage = clientPayload === "gallery-image"
+                && new RegExp(`^gallery/${UUID_PATTERN}\\.webp$`).test(pathname);
+            const galleryVideo = clientPayload === "gallery-video"
+                && new RegExp(`^gallery/${UUID_PATTERN}\\.(mp4|webm)$`).test(pathname);
+
+            if (productImage || galleryImage) {
+                return {
+                    allowedContentTypes: ["image/webp"],
+                    maximumSizeInBytes: MAX_GALLERY_IMAGE_BYTES
+                };
+            }
+            if (galleryVideo) {
+                return {
+                    allowedContentTypes: ["video/mp4", "video/webm"],
+                    maximumSizeInBytes: MAX_GALLERY_VIDEO_BYTES
+                };
+            }
+            throw new HttpError(400, "La ruta o el tipo de archivo no está permitido.");
+        }
+    });
+    sendJson(res, 200, result);
+}
+
 async function handleInitialize(req, res) {
     requireAdmin(req);
     requireSameOrigin(req);
@@ -317,15 +428,14 @@ async function handleInitialize(req, res) {
         if (sourceBuffer.length > MAX_IMAGE_BYTES) {
             throw new HttpError(413, "Una imagen inicial supera el límite de 4 MB.");
         }
-        const imageType = detectImageType(sourceBuffer);
-        if (!imageType) {
+        if (!detectImageType(sourceBuffer)) {
             throw new HttpError(415, "Una imagen inicial no tiene un formato permitido.");
         }
-        const blob = await put(`products/seed-${product.id}.${extensionForImageType(imageType)}`, sourceBuffer, {
+        const blob = await putImage(`products/seed-${product.id}.webp`, sourceBuffer, {
             access: "public",
             addRandomSuffix: false,
             allowOverwrite: true,
-            contentType: imageType
+            optimizeImage: { width: 2400, quality: 82, format: "webp" }
         });
         product.image = blob.url;
     }
@@ -360,6 +470,12 @@ export default async function handler(req, res) {
         if (action === "products" && req.method === "GET") {
             const products = await readStoredCatalog() || getSeedProducts();
             sendJson(res, 200, { products });
+            return;
+        }
+
+        if (action === "gallery" && req.method === "GET") {
+            const items = await readStoredGallery() || [];
+            sendJson(res, 200, { items });
             return;
         }
 
@@ -398,8 +514,42 @@ export default async function handler(req, res) {
             }
         }
 
+        if (action === "admin-gallery") {
+            requireAdmin(req);
+            if (req.method === "GET") {
+                const items = await readStoredGallery() || [];
+                sendJson(res, 200, { items });
+                return;
+            }
+            if (req.method === "PUT") {
+                requireSameOrigin(req);
+                const current = await readStoredGallery() || [];
+                const body = await readJsonBody(req);
+                const items = await saveGallery(body.items);
+                const retainedUrls = new Set(items.map((item) => item.url));
+                const removedUrls = [...new Set(current.map((item) => item.url))]
+                    .filter((urlValue) => !retainedUrls.has(urlValue));
+                const warnings = [];
+                for (const mediaUrl of removedUrls) {
+                    try {
+                        await del(mediaUrl, { access: "public" });
+                    } catch (error) {
+                        console.error("No se pudo eliminar un medio sin referencias:", error);
+                        warnings.push("La galería se guardó, pero no se pudo borrar un archivo antiguo.");
+                    }
+                }
+                sendJson(res, 200, { items, warnings });
+                return;
+            }
+        }
+
         if (action === "initialize" && req.method === "POST") {
             await handleInitialize(req, res);
+            return;
+        }
+
+        if (action === "upload-token" && req.method === "POST") {
+            await handleUploadToken(req, res);
             return;
         }
 

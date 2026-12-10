@@ -1,3 +1,5 @@
+import { upload } from "@vercel/blob/client";
+
 const loginPanel = document.querySelector("#admin-login-panel");
 const loginForm = document.querySelector("#admin-login-form");
 const loginStatus = document.querySelector("#login-status");
@@ -23,8 +25,18 @@ const showProductsButton = document.querySelector("#show-products-button");
 const productsSection = document.querySelector("#products-section");
 const adminProducts = document.querySelector("#admin-products");
 const adminEmpty = document.querySelector("#admin-empty");
+const productsTab = document.querySelector("#products-tab");
+const galleryTab = document.querySelector("#gallery-tab");
+const productsPanel = document.querySelector("#products-panel");
+const galleryPanel = document.querySelector("#gallery-panel");
+const galleryFiles = document.querySelector("#gallery-files");
+const galleryUploadButton = document.querySelector("#gallery-upload-button");
+const galleryUploadStatus = document.querySelector("#gallery-upload-status");
+const adminGalleryList = document.querySelector("#admin-gallery-list");
+const adminGalleryEmpty = document.querySelector("#admin-gallery-empty");
 
 let products = [];
+let galleryItems = [];
 let editingId = null;
 
 function setStatus(element, message, isError = false) {
@@ -70,6 +82,16 @@ function setEditorMode(mode) {
     showProductsButton.classList.toggle("is-active", !showForm);
 }
 
+function setAdminSection(section) {
+    const showGallery = section === "gallery";
+    productsPanel.hidden = showGallery;
+    galleryPanel.hidden = !showGallery;
+    productsTab.classList.toggle("is-active", !showGallery);
+    galleryTab.classList.toggle("is-active", showGallery);
+    productsTab.setAttribute("aria-pressed", String(!showGallery));
+    galleryTab.setAttribute("aria-pressed", String(showGallery));
+}
+
 function resetProductForm() {
     editingId = null;
     productForm.reset();
@@ -77,7 +99,7 @@ function resetProductForm() {
     productFormTitle.textContent = "Nuevo producto";
     saveProductButton.innerHTML = '<i class="bi bi-cloud-arrow-up" aria-hidden="true"></i> Guardar producto';
     cancelEditButton.hidden = true;
-    currentImageLabel.textContent = "Se aceptan JPG, PNG y WebP. La imagen se guardará en Vercel Blob.";
+    currentImageLabel.textContent = "La imagen se convertirá a WebP y se guardará en Vercel Blob.";
     setStatus(formStatus, "");
 }
 
@@ -153,6 +175,48 @@ function renderProducts() {
     products.forEach((product) => adminProducts.append(createProductCard(product)));
 }
 
+function createAdminGalleryCard(item) {
+    const card = document.createElement("article");
+    card.className = "admin-gallery-item";
+
+    if (item.type === "video") {
+        const video = document.createElement("video");
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = "metadata";
+        const source = document.createElement("source");
+        source.src = item.url;
+        source.type = item.url.toLowerCase().endsWith(".webm") ? "video/webm" : "video/mp4";
+        video.append(source);
+        card.append(video);
+    } else {
+        const image = document.createElement("img");
+        image.src = item.url;
+        image.alt = item.title || "Foto publicada en la galería";
+        image.loading = "lazy";
+        card.append(image);
+    }
+
+    const info = document.createElement("div");
+    info.className = "admin-gallery-item-info";
+    const title = document.createElement("p");
+    title.textContent = item.title || (item.type === "video" ? "Video" : "Foto");
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "admin-action admin-action--delete";
+    deleteButton.type = "button";
+    deleteButton.dataset.galleryAction = "delete";
+    deleteButton.dataset.galleryId = item.id;
+    deleteButton.innerHTML = '<i class="bi bi-trash" aria-hidden="true"></i> Eliminar';
+    info.append(title, deleteButton);
+    card.append(info);
+    return card;
+}
+
+function renderAdminGallery() {
+    adminGalleryList.replaceChildren(...galleryItems.map(createAdminGalleryCard));
+    adminGalleryEmpty.hidden = galleryItems.length > 0;
+}
+
 async function loadAdminCatalog() {
     const catalog = await request("admin-catalog");
     products = catalog.products;
@@ -164,6 +228,12 @@ async function loadAdminCatalog() {
     } else {
         setStatus(adminStatus, "Catálogo conectado.");
     }
+}
+
+async function loadAdminGallery() {
+    const result = await request("admin-gallery");
+    galleryItems = result.items;
+    renderAdminGallery();
 }
 
 function beginEdit(product) {
@@ -183,20 +253,179 @@ function beginEdit(product) {
     productName.focus();
 }
 
-async function uploadSelectedImage(file) {
-    if (file.size > 4 * 1024 * 1024) {
-        throw new Error("La imagen debe pesar 4 MB o menos.");
+async function convertImageToWebp(file) {
+    if (!file.type.startsWith("image/")) {
+        throw new Error("Selecciona un archivo de imagen válido.");
     }
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-        throw new Error("Usa una imagen JPG, PNG o WebP.");
+    if (file.size > 20 * 1024 * 1024) {
+        throw new Error("La imagen original debe pesar 20 MB o menos.");
     }
 
-    const result = await request("upload", {
-        method: "POST",
-        headers: { "Content-Type": file.type },
-        body: file
+    const objectUrl = URL.createObjectURL(file);
+    try {
+        const image = new Image();
+        image.src = objectUrl;
+        try {
+            await image.decode();
+        } catch {
+            throw new Error("No se pudo abrir la imagen. Usa un archivo JPG, PNG o WebP compatible con el navegador.");
+        }
+
+        const scale = Math.min(1, 2400 / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("No se pudo procesar la imagen en este navegador.");
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+        const webpBlob = await new Promise((resolve) => {
+            canvas.toBlob(resolve, "image/webp", 0.82);
+        });
+        if (!webpBlob) throw new Error("No se pudo convertir la imagen a WebP.");
+        if (webpBlob.size > 10 * 1024 * 1024) {
+            throw new Error("La imagen convertida supera el límite de 10 MB.");
+        }
+
+        const filename = file.name.replace(/\.[^.]+$/, "") || "imagen";
+        return new File([webpBlob], `${filename}.webp`, { type: "image/webp" });
+    } finally {
+        URL.revokeObjectURL(objectUrl);
+    }
+}
+
+async function uploadAsset(file, pathname, clientPayload, onUploadProgress) {
+    const blob = await upload(pathname, file, {
+        access: "public",
+        handleUploadUrl: "/api/index?action=upload-token",
+        clientPayload,
+        contentType: file.type,
+        multipart: file.size > 5 * 1024 * 1024,
+        onUploadProgress
     });
-    return result.url;
+    return blob.url;
+}
+
+async function uploadSelectedImage(file) {
+    const webpFile = await convertImageToWebp(file);
+    return uploadAsset(
+        webpFile,
+        `products/${window.crypto.randomUUID()}.webp`,
+        "product-image",
+        ({ percentage }) => setStatus(formStatus, `Subiendo imagen: ${Math.round(percentage)}%`)
+    );
+}
+
+function validateGalleryFile(file) {
+    if (file.type.startsWith("image/")) {
+        if (file.size > 20 * 1024 * 1024) {
+            throw new Error(`La imagen "${file.name}" supera el límite original de 20 MB.`);
+        }
+        return;
+    }
+    if (!["video/mp4", "video/webm"].includes(file.type)) {
+        throw new Error(`"${file.name}" no es compatible. Usa una imagen o un video MP4/WebM.`);
+    }
+    if (file.size > 100 * 1024 * 1024) {
+        throw new Error(`El video "${file.name}" supera el límite de 100 MB.`);
+    }
+}
+
+async function uploadGalleryFiles() {
+    const files = Array.from(galleryFiles.files || []);
+    if (!files.length) {
+        setStatus(galleryUploadStatus, "Selecciona al menos un archivo.", true);
+        return;
+    }
+    if (files.length > 5) {
+        setStatus(galleryUploadStatus, "Puedes subir hasta 5 archivos por vez.", true);
+        return;
+    }
+    if (galleryItems.length + files.length > 500) {
+        setStatus(galleryUploadStatus, "La galería llegó al límite de 500 archivos.", true);
+        return;
+    }
+
+    try {
+        files.forEach(validateGalleryFile);
+    } catch (error) {
+        setStatus(galleryUploadStatus, error.message, true);
+        return;
+    }
+
+    galleryUploadButton.disabled = true;
+    galleryFiles.disabled = true;
+    galleryFiles.value = "";
+    let completed = 0;
+    try {
+        for (let index = 0; index < files.length; index += 1) {
+            const originalFile = files[index];
+            const id = window.crypto.randomUUID();
+            const isImage = originalFile.type.startsWith("image/");
+            const file = isImage ? await convertImageToWebp(originalFile) : originalFile;
+            const extension = isImage ? "webp" : (file.type === "video/webm" ? "webm" : "mp4");
+            const clientPayload = isImage ? "gallery-image" : "gallery-video";
+            setStatus(galleryUploadStatus, `Subiendo ${index + 1} de ${files.length}: ${originalFile.name}`);
+            const url = await uploadAsset(
+                file,
+                `gallery/${id}.${extension}`,
+                clientPayload,
+                ({ percentage }) => setStatus(
+                    galleryUploadStatus,
+                    `Subiendo ${index + 1} de ${files.length}: ${Math.round(percentage)}%`
+                )
+            );
+            const title = originalFile.name.replace(/\.[^.]+$/, "").trim().slice(0, 120);
+            const result = await request("admin-gallery", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    items: [{ id, type: isImage ? "image" : "video", url, title }, ...galleryItems]
+                })
+            });
+            galleryItems = result.items;
+            renderAdminGallery();
+            completed += 1;
+            if (Array.isArray(result.warnings) && result.warnings.length) {
+                setStatus(galleryUploadStatus, result.warnings.join(" "), true);
+            }
+        }
+        setStatus(galleryUploadStatus, `${files.length} archivo${files.length === 1 ? "" : "s"} publicado${files.length === 1 ? "" : "s"}.`);
+    } catch (error) {
+        const partialMessage = completed
+            ? `Se publicaron ${completed} de ${files.length}. Selecciona de nuevo los archivos pendientes. `
+            : "";
+        setStatus(galleryUploadStatus, `${partialMessage}${error.message || "No se pudo completar la carga."}`, true);
+    } finally {
+        galleryUploadButton.disabled = false;
+        galleryFiles.disabled = false;
+    }
+}
+
+async function handleGalleryAction(event) {
+    const button = event.target.closest("button[data-gallery-action]");
+    if (!button) return;
+
+    const item = galleryItems.find((current) => current.id === button.dataset.galleryId);
+    if (!item || !window.confirm("¿Eliminar este medio de la galería?")) return;
+
+    button.disabled = true;
+    try {
+        const result = await request("admin-gallery", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ items: galleryItems.filter((current) => current.id !== item.id) })
+        });
+        galleryItems = result.items;
+        renderAdminGallery();
+        setStatus(galleryUploadStatus, "Medio eliminado de la galería.");
+        if (Array.isArray(result.warnings) && result.warnings.length) {
+            setStatus(galleryUploadStatus, result.warnings.join(" "), true);
+        }
+    } catch (error) {
+        button.disabled = false;
+        setStatus(galleryUploadStatus, error.message, true);
+    }
 }
 
 async function saveProduct(event) {
@@ -298,7 +527,7 @@ loginForm.addEventListener("submit", async (event) => {
         });
         loginForm.reset();
         showDashboard();
-        await loadAdminCatalog();
+        await Promise.all([loadAdminCatalog(), loadAdminGallery()]);
     } catch (error) {
         setStatus(dashboard.hidden ? loginStatus : adminStatus, error.message, true);
     } finally {
@@ -332,6 +561,10 @@ initializeButton.addEventListener("click", async () => {
 
 productForm.addEventListener("submit", saveProduct);
 adminProducts.addEventListener("click", handleProductAction);
+adminGalleryList.addEventListener("click", handleGalleryAction);
+galleryUploadButton.addEventListener("click", uploadGalleryFiles);
+productsTab.addEventListener("click", () => setAdminSection("products"));
+galleryTab.addEventListener("click", () => setAdminSection("gallery"));
 newProductButton.addEventListener("click", () => {
     if (editingId) resetProductForm();
     setEditorMode("new");
@@ -349,7 +582,7 @@ async function startAdmin() {
         }
         if (session.authenticated) {
             showDashboard();
-            await loadAdminCatalog();
+            await Promise.all([loadAdminCatalog(), loadAdminGallery()]);
         }
     } catch (error) {
         setStatus(dashboard.hidden ? loginStatus : adminStatus, error.message, true);

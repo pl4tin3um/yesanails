@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#fffaf9">
-    <meta name="description" content="Yesá Nails — un espacio para resaltar tu belleza.">
-    <title>Yesá Nails | Belleza en tus manos</title>
+    <meta name="description" content="Yesa Nails — un espacio para resaltar tu belleza.">
+    <title>Yesa Nails | Belleza en tus manos</title>
     <link rel="icon" href="assets/imgs/logo-yesa-nails-negro.png" type="image/png">
     <link rel="stylesheet" href="assets/css/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -13,7 +13,7 @@
 <body>
     <header class="site-header">
         <div class="header-content">
-            <a class="wordmark" href="#inicio" aria-label="Yesá Nails, inicio">
+            <a class="wordmark" href="#inicio" aria-label="Yesa Nails, inicio">
                 <img src="assets/imgs/logo-yesa-nails-principal.png" alt="">
             </a>
         </div>
@@ -49,6 +49,28 @@
                 Explorar la tienda
                 <i class="bi bi-arrow-right" aria-hidden="true"></i>
             </a>
+        </section>
+
+        <section class="gallery" id="galeria" aria-labelledby="gallery-title">
+            <div class="gallery-heading">
+                <span class="eyebrow">Nuestro trabajo</span>
+                <h2 id="gallery-title">Galería</h2>
+                <p>Fotos y videos de Yesa Nails.</p>
+            </div>
+            <p class="gallery-status" id="gallery-status" role="status" aria-live="polite"></p>
+            <p class="gallery-empty" id="gallery-empty" hidden>Pronto compartiremos fotos y videos.</p>
+            <div class="gallery-grid" id="gallery-grid"></div>
+            <nav class="gallery-pagination" id="gallery-pagination" aria-label="Páginas de la galería" hidden>
+                <button class="gallery-page-button" id="gallery-previous" type="button" aria-label="Ver medios anteriores">
+                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                    <span>Anterior</span>
+                </button>
+                <span class="gallery-page-count" id="gallery-page-count" aria-live="polite"></span>
+                <button class="gallery-page-button" id="gallery-next" type="button" aria-label="Ver más medios">
+                    <span>Siguiente</span>
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </button>
+            </nav>
         </section>
 
     </main>
@@ -107,5 +129,6 @@
     </div>
 
     <script src="assets/script/index.js"></script>
+    <script src="assets/script/gallery.js" defer></script>
 </body>
 </html>
