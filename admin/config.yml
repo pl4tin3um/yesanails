@@ -45,6 +45,7 @@ collections:
                 widget: number
                 value_type: int
                 min: 0
+                required: false
               - label: Foto
                 name: image
                 widget: image

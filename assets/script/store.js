@@ -13,6 +13,8 @@ function createStoreImage(product) {
         image.className = "store-product-image";
         image.src = product.image;
         image.alt = product.name;
+        image.loading = "lazy";
+        image.decoding = "async";
         image.addEventListener("error", () => {
             const placeholder = document.createElement("div");
             placeholder.className = "store-product-image store-product-placeholder";
@@ -45,13 +47,15 @@ function createStoreCard(product) {
     description.textContent = product.description;
     card.append(description);
 
-    const price = document.createElement("p");
-    price.className = "product-price";
-    price.textContent = new Intl.NumberFormat("es-UY", {
-        style: "currency",
-        currency: "UYU"
-    }).format(product.price);
-    card.append(price);
+    if (typeof product.price === "number") {
+        const price = document.createElement("p");
+        price.className = "product-price";
+        price.textContent = new Intl.NumberFormat("es-UY", {
+            style: "currency",
+            currency: "UYU"
+        }).format(product.price);
+        card.append(price);
+    }
 
     const contactLink = document.createElement("a");
     contactLink.className = "button";

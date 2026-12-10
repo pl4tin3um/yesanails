@@ -4,9 +4,11 @@
             && typeof value === "object"
             && typeof value.name === "string"
             && typeof value.description === "string"
-            && typeof value.price === "number"
-            && Number.isFinite(value.price)
-            && value.price >= 0
+            && (value.price === undefined
+                || value.price === null
+                || (typeof value.price === "number"
+                    && Number.isFinite(value.price)
+                    && value.price >= 0))
             && (value.image === undefined || typeof value.image === "string");
     }
 

@@ -1,3 +1,34 @@
 {
-  "products": []
+  "products": [
+    {
+      "name": "Servicios de uñas",
+      "description": "Conocé las opciones de servicios de Yesá Nails.",
+      "image": "/assets/imgs/products/servicios-unas-precios-horizontal.jpeg"
+    },
+    {
+      "name": "Servicios de uñas (formato vertical)",
+      "description": "Presentación vertical de los servicios de Yesá Nails.",
+      "image": "/assets/imgs/products/servicios-unas-precios-vertical.jpeg"
+    },
+    {
+      "name": "Tarjeta de regalo para el Día de la Madre",
+      "description": "Una opción de regalo para sorprender en el Día de la Madre.",
+      "image": "/assets/imgs/products/tarjeta-regalo-dia-de-la-madre.jpeg"
+    },
+    {
+      "name": "Tarjeta de regalo de cumpleaños",
+      "description": "Una tarjeta de regalo para celebrar un cumpleaños.",
+      "image": "/assets/imgs/products/tarjeta-regalo-cumpleanos-copia.jpeg"
+    },
+    {
+      "name": "Tarjeta de fidelidad",
+      "description": "Conocé la tarjeta de fidelidad de Yesá Nails.",
+      "image": "/assets/imgs/products/tarjeta-fidelidad-yesa-nails.jpeg"
+    },
+    {
+      "name": "Tarjeta de regalo Yesá Nails",
+      "description": "Una tarjeta de regalo para una persona especial.",
+      "image": "/assets/imgs/products/tarjeta-regalo-yesa-nails.jpeg"
+    }
+  ]
 }
