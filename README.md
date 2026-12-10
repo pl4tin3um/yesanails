@@ -15,7 +15,7 @@ El panel privado está disponible en `/admin/`. Usa una cuenta propia del sitio,
 1. En el proyecto correcto de Vercel, crea un almacenamiento **Blob** público y conéctalo al proyecto. Vercel proporcionará las credenciales de servidor; no las pongas en el código ni en el navegador.
 2. En **Settings → Environment Variables**, agrega:
    - `ADMIN_USERNAME`: el nombre de usuario que se usará para entrar al panel.
-   - `ADMIN_PASSWORD`: una contraseña aleatoria y única de al menos 16 caracteres, creada para este panel y compartida con la persona que administrará los productos.
+   - `ADMIN_PASSWORD`: una contraseña única de al menos 8 caracteres, creada para este panel y compartida con la persona que administrará los productos.
    - `ADMIN_SESSION_SECRET`: un secreto aleatorio de al menos 32 caracteres. Puedes generarlo localmente con `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
 3. Activa las variables para Production (y Preview si también vas a probar el panel en despliegues de vista previa) y vuelve a desplegar el proyecto.
 4. Abre `/admin/`, inicia sesión y selecciona **Migrar catálogo e imágenes** una sola vez. Esto copia los seis productos y sus imágenes iniciales a Blob.

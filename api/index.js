@@ -43,7 +43,7 @@ function requireEnvironment(names) {
 function adminConfigurationReady() {
     return Boolean(
         process.env.ADMIN_USERNAME
-        && process.env.ADMIN_PASSWORD?.length >= 16
+        && process.env.ADMIN_PASSWORD?.length >= 8
         && process.env.ADMIN_SESSION_SECRET?.length >= 32
     );
 }
@@ -274,7 +274,7 @@ async function handleLogin(req, res) {
     requireSameOrigin(req);
     requireEnvironment(["ADMIN_USERNAME", "ADMIN_PASSWORD", "ADMIN_SESSION_SECRET"]);
     if (!adminConfigurationReady()) {
-        throw new HttpError(503, "Configura una contraseña de al menos 16 caracteres y un secreto de sesión de 32 caracteres o más.");
+        throw new HttpError(503, "Configura una contraseña de al menos 8 caracteres y un secreto de sesión de 32 caracteres o más.");
     }
     const body = await readJsonBody(req, 16 * 1024);
     const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
