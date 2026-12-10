@@ -4,7 +4,7 @@ const shareStatus = document.querySelector("#share-status");
 shareButton.addEventListener("click", async () => {
     const shareData = {
         title: document.title,
-        text: "Yesá Nails",
+        text: "yesa Nails",
         url: window.location.href
     };
 

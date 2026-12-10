@@ -19,7 +19,7 @@ function createGalleryCard(item) {
         video.controls = true;
         video.playsInline = true;
         video.preload = "metadata";
-        video.setAttribute("aria-label", item.title || "Video de Yesá Nails");
+        video.setAttribute("aria-label", item.title || "Video de yesa Nails");
         const source = document.createElement("source");
         source.src = item.url;
         source.type = item.url.toLowerCase().endsWith(".webm") ? "video/webm" : "video/mp4";
@@ -28,7 +28,7 @@ function createGalleryCard(item) {
     } else {
         const image = document.createElement("img");
         image.src = item.url;
-        image.alt = item.title || "Trabajo de Yesá Nails";
+        image.alt = item.title || "Trabajo de yesa Nails";
         image.loading = "lazy";
         card.append(image);
     }

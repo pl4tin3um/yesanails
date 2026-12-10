@@ -1,4 +1,4 @@
-# Yesá Nails
+# yesa Nails
 
 ## Panel de administración
 

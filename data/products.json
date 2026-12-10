@@ -3,13 +3,13 @@
     {
       "id": "servicios-unas-horizontal",
       "name": "Servicios de uñas",
-      "description": "Conocé las opciones de servicios de Yesá Nails.",
+      "description": "Conocé las opciones de servicios de yesa Nails.",
       "image": "/assets/imgs/products/servicios-unas-precios-horizontal.jpeg"
     },
     {
       "id": "servicios-unas-vertical",
       "name": "Servicios de uñas (formato vertical)",
-      "description": "Presentación vertical de los servicios de Yesá Nails.",
+      "description": "Presentación vertical de los servicios de yesa Nails.",
       "image": "/assets/imgs/products/servicios-unas-precios-vertical.jpeg"
     },
     {
@@ -27,12 +27,12 @@
     {
       "id": "tarjeta-fidelidad",
       "name": "Tarjeta de fidelidad",
-      "description": "Conocé la tarjeta de fidelidad de Yesá Nails.",
+      "description": "Conocé la tarjeta de fidelidad de yesa Nails.",
       "image": "/assets/imgs/products/tarjeta-fidelidad-yesa-nails.jpeg"
     },
     {
       "id": "regalo-yesa-nails",
-      "name": "Tarjeta de regalo Yesá Nails",
+      "name": "Tarjeta de regalo yesa Nails",
       "description": "Una tarjeta de regalo para una persona especial.",
       "image": "/assets/imgs/products/tarjeta-regalo-yesa-nails.jpeg"
     }

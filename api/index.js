@@ -583,7 +583,7 @@ export default async function handler(req, res) {
             return;
         }
 
-        console.error("Error en la API de Yesá Nails:", error);
+        console.error("Error en la API de yesa Nails:", error);
         sendJson(res, 500, { error: "No se pudo completar la solicitud. Revisa la configuración y los logs de Vercel." });
     }
 }
